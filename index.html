@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KONE SUMMIT 2026 — Curated Journey Through Istanbul</title>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+      --brand:#2f5bff; --line:#e2e8f0;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    header{
+      background:var(--brand); color:#fff; padding:28px 18px 18px;
+      border-bottom: 4px solid rgba(255,255,255,.15);
+    }
+    .wrap{max-width:980px;margin:0 auto}
+    h1{margin:0;font-size:22px;letter-spacing:.4px}
+    h2{margin:6px 0 0;font-size:16px;font-weight:500;opacity:.95}
+    .sub{margin:10px 0 0;font-size:13px;opacity:.9}
+
+    .panel{margin:16px auto; padding:0 18px}
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius:16px;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      padding:16px;
+    }
+    .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .pillrow{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{
+      border:1px solid var(--line); background:#fff; color:var(--ink);
+      padding:10px 12px; border-radius:999px; cursor:pointer; font-weight:600;
+      font-size:13px;
+    }
+    .pill[aria-pressed="true"]{background:rgba(47,91,255,.10); border-color:rgba(47,91,255,.35)}
+    .hint{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.4}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+    @media(min-width:820px){ .grid{grid-template-columns:1fr 1fr} }
+
+    .stop{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .stop h3{margin:0 0 6px;font-size:15px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    .why{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    a.btn{
+      display:inline-block; text-decoration:none; font-weight:700; font-size:13px;
+      padding:10px 12px; border-radius:12px; border:1px solid var(--line); color:var(--ink);
+      background:#fff;
+    }
+    a.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+    footer{padding:18px;color:var(--muted);font-size:12px;text-align:center}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(15,23,42,.06);color:var(--muted);font-size:12px}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <h1>KONE SUMMIT 2026</h1>
+      <h2>A Curated Journey Through Istanbul</h2>
+      <div class="sub">Choose your time window — we’ll show a curated route with maps & quick tips.</div>
+    </div>
+  </header>
+
+  <main class="panel">
+    <div class="wrap card">
+      <div class="row">
+        <div class="pillrow" role="group" aria-label="Time selection">
+          <button class="pill" data-plan="30" aria-pressed="true">30 min</button>
+          <button class="pill" data-plan="60" aria-pressed="false">60 min</button>
+          <button class="pill" data-plan="120" aria-pressed="false">Half day</button>
+        </div>
+        <span class="badge" id="planBadge">Recommended for: Between meetings</span>
+      </div>
+
+      <div class="hint" id="planHint">
+        A short, high-impact moment: one landmark + an easy transition.
+      </div>
+
+      <div class="grid" id="stopsGrid"></div>
+    </div>
+  </main>
+
+  <footer>
+    Tip: Early mornings or late afternoons feel calmer. Respect prayer times & dress codes at active mosques.
+  </footer>
+
+  <script>
+    // --- EDIT THESE: curated stops & Google Maps links ---
+    const stops = {
+      hagia: {
+        title: "Hagia Sophia Grand Mosque",
+        rating: "Tripadvisor ~4.6/5",
+        why: "A monumental symbol of Istanbul’s layered Byzantine and Ottoman heritage.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Hagia+Sophia+Grand+Mosque"
+      },
+      topkapi: {
+        title: "Topkapı Palace",
+        rating: "Tripadvisor ~4.5/5",
+        why: "The administrative heart of the Ottoman Empire with unmatched Bosphorus views.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Topkapi+Palace+Museum"
+      },
+      blue: {
+        title: "Blue Mosque (Sultan Ahmed Mosque)",
+        rating: "Tripadvisor ~4.5/5",
+        why: "Six minarets and iconic İznik tiles — an Ottoman masterpiece still in active use.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Sultan+Ahmed+Mosque"
+      },
+      cistern: {
+        title: "Basilica Cistern",
+        rating: "Tripadvisor ~4.5/5",
+        why: "A calm, atmospheric underground marvel from the 6th century.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Basilica+Cistern"
+      },
+      bazaar: {
+        title: "Grand Bazaar",
+        rating: "Tripadvisor ~4.4/5",
+        why: "A living marketplace of craft, trade and negotiation — centuries in motion.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Grand+Bazaar+Istanbul"
+      },
+      bosphorus: {
+        title: "Bosphorus Experience",
+        rating: "Tripadvisor ~4.7/5 (experience)",
+        why: "The city reveals itself best from the water — Europe and Asia in one frame.",
+        maps: "https://www.google.com/maps/search/?api=1&query=Bosphorus+cruise+Istanbul"
+      }
+    };
+
+    // Curated plans (you can swap which stops appear in which time window)
+    const plans = {
+      30: {
+        badge: "Recommended for: Between meetings",
+        hint: "A short, high-impact moment: one landmark + an easy transition.",
+        items: ["cistern", "blue"] // example: pick 2 close-by stops
+      },
+      60: {
+        badge: "Recommended for: A focused city moment",
+        hint: "Two to three essentials at a comfortable pace. Minimal transfers.",
+        items: ["hagia", "blue", "cistern"]
+      },
+      120: {
+        badge: "Recommended for: A curated half-day",
+        hint: "A fuller journey that balances culture, atmosphere and a signature view.",
+        items: ["topkapi", "hagia", "cistern", "bazaar", "bosphorus"]
+      }
+    };
+
+    const grid = document.getElementById("stopsGrid");
+    const planBadge = document.getElementById("planBadge");
+    const planHint = document.getElementById("planHint");
+
+    function render(planKey){
+      const p = plans[planKey];
+      planBadge.textContent = p.badge;
+      planHint.textContent = p.hint;
+
+      grid.innerHTML = "";
+      p.items.forEach((key, idx) => {
+        const s = stops[key];
+        const el = document.createElement("section");
+        el.className = "stop";
+        el.innerHTML = `
+          <h3>${idx+1}. ${s.title}</h3>
+          <div class="meta">
+            <span>${s.rating}</span>
+            <span>•</span>
+            <span>Suggested: ${planKey === "30" ? "10–20 min" : planKey === "60" ? "20–35 min" : "25–45 min"}</span>
+          </div>
+          <p class="why">${s.why}</p>
+          <div class="actions">
+            <a class="btn primary" target="_blank" rel="noopener" href="${s.maps}">Open in Google Maps</a>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach(b => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        render(btn.dataset.plan);
+      });
+    });
+
+    // initial
+    render("30");
+  </script>
+</body>
+</html>
